@@ -118,6 +118,7 @@ class ContentExportBuilder
 	{
 		$structure = $this->editor->structure($page, true);
 		$notes = SectionNote::query()->whereIn('section_id', $structure->sections->modelKeys())->pluck('body', 'section_id');
+		$files = \App\Models\SectionAttachment::query()->whereIn('section_id', $structure->sections->modelKeys())->orderBy('id')->get()->groupBy('section_id');
 		$sections = [];
 
 		foreach ($structure->sections as $section) {
@@ -131,6 +132,15 @@ class ContentExportBuilder
 				'hidden' => (bool) $section->is_hidden,
 				'figma' => $this->node($section->figma_node_id, $section->figma_node_name),
 				'client_note' => filled($note) ? (string) $note : null,
+				'attachments' => ($files[$section->id] ?? collect())->map(fn (\App\Models\SectionAttachment $file) => [
+					'id' => $file->uuid,
+					'file_name' => $file->original_name,
+					'mime' => $file->mime_type,
+					'size' => (int) $file->size,
+					'sha256' => $file->checksum,
+					'note' => $file->note,
+					'path' => \App\Services\SectionAttachmentService::exportPath($file, (string) $page->slug, (string) $section->name),
+				])->values()->all(),
 				'fields' => $this->fields($structure, $section, null, null, ['page' => $page, 'section' => $section]),
 			];
 		}

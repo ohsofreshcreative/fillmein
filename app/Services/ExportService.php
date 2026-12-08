@@ -460,7 +460,7 @@ class ExportService
 			chmod($disk->path($path), 0600);
 		}
 
-		$zipSize = $this->package($disk->path($directory . '/export.zip'), $json, $contentJson, $payload);
+		$zipSize = $this->package($disk->path($directory . '/export.zip'), $json, $contentJson, $payload, $content);
 
 		$export->forceFill([
 			'status' => ExportStatus::Completed,
@@ -492,7 +492,7 @@ class ExportService
 	 * Paczka: `content.json`, `export.json` i pliki w `media/`. Zdjęcia są już skompresowane, więc bez ponownej
 	 * kompresji. `addFile` czyta plik z dysku dopiero przy zamykaniu, więc pamięć nie rośnie z liczbą zdjęć.
 	 */
-	private function package(string $target, string $json, string $contentJson, array $payload): int
+	private function package(string $target, string $json, string $contentJson, array $payload, array $content = []): int
 	{
 		$zip = new ZipArchive;
 
@@ -514,6 +514,29 @@ class ExportService
 			}
 
 			$zip->setCompressionName($entry['path'], ZipArchive::CM_STORE);
+		}
+
+		// Załączniki sekcji (tylko w paczce i content.json; export.json dla importera ACF ich nie zawiera).
+		$files = [];
+
+		foreach ($content['pages'] ?? [] as $page) {
+			foreach ($page['sections'] ?? [] as $section) {
+				foreach ($section['attachments'] ?? [] as $file) {
+					$files[$file['id']] = $file['path'];
+				}
+			}
+		}
+
+		$attachments = collect(array_chunk(array_keys($files), 500))
+			->flatMap(fn (array $uuids) => \App\Models\SectionAttachment::query()->whereIn('uuid', $uuids)->get(['id', 'uuid', 'disk', 'path']))
+			->keyBy('uuid');
+
+		foreach ($files as $uuid => $zipPath) {
+			$attachment = $attachments[$uuid] ?? null;
+
+			if (! $attachment || ! $zip->addFile(Storage::disk($attachment->disk)->path($attachment->path), $zipPath)) {
+				throw new RuntimeException('Brak pliku załącznika.');
+			}
 		}
 
 		if (! $zip->close()) {

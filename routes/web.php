@@ -130,6 +130,10 @@ Route::middleware(['web', 'fmi.app:staff', 'fmi.staff'])
 					Route::post('review/{value}', [ReviewController::class, 'mark'])->whereNumber('value')->name('projects.review.mark');
 					Route::post('review/{value}/clear', [ReviewController::class, 'clear'])->whereNumber('value')->name('projects.review.clear');
 
+					Route::get('attachments/{attachment}', [ContentController::class, 'attachment'])
+						->whereUuid('attachment')
+						->name('projects.attachments.show');
+
 					Route::get('assets/{asset}/{variant}', [ContentController::class, 'asset'])
 						->whereUuid('asset')
 						->name('projects.assets.show');
@@ -178,6 +182,13 @@ Route::middleware(['web', 'fmi.app:staff', 'fmi.staff'])
 											Route::post('fields/{field}/assets/reorder', [ContentController::class, 'reorderAssets'])->whereNumber('field')->name('assets.reorder');
 											Route::post('fields/{field}/link', [ContentController::class, 'saveMediaLink'])->whereNumber('field')->name('media.link');
 											Route::post('sections/{section}/note', [ContentController::class, 'saveSectionNote'])->whereNumber('section')->name('section-note');
+											Route::post('sections/{section}/attachments', [ContentController::class, 'storeAttachment'])
+												->whereNumber('section')
+												->middleware('throttle:fmi-uploads')
+												->name('attachments.store');
+											Route::post('attachments/{attachment}/delete', [ContentController::class, 'destroyAttachment'])
+												->whereUuid('attachment')
+												->name('attachments.destroy');
 											Route::post('fields/{field}/assets/{asset}/detach', [ContentController::class, 'detachAsset'])
 												->whereNumber('field')
 												->whereUuid('asset')
@@ -314,6 +325,13 @@ Route::middleware(['web', 'fmi.app:client', 'throttle:fmi-client', 'fmi.client',
 		Route::post('fields/{field}/assets/reorder', [EditorController::class, 'reorderAssets'])->whereNumber('field')->name('assets.reorder');
 		Route::post('fields/{field}/link', [EditorController::class, 'saveMediaLink'])->whereNumber('field')->name('media.link');
 		Route::post('sections/{section}/note', [EditorController::class, 'saveSectionNote'])->whereNumber('section')->name('section-note');
+		Route::post('sections/{section}/attachments', [EditorController::class, 'storeAttachment'])
+			->whereNumber('section')
+			->middleware('throttle:fmi-uploads')
+			->name('attachments.store');
+		Route::post('attachments/{attachment}/delete', [EditorController::class, 'destroyAttachment'])
+			->whereUuid('attachment')
+			->name('attachments.destroy');
 		Route::post('fields/{field}/assets/{asset}/detach', [EditorController::class, 'detachAsset'])
 			->whereNumber('field')
 			->whereUuid('asset')

@@ -63,6 +63,8 @@ final class ActivityPresenter
 		'content.asset_removed' => 'Odpięto zdjęcie',
 		'content.assets_reordered' => 'Zmieniono kolejność zdjęć',
 		'content.section_note' => 'Zapisano dodatkowe uwagi sekcji',
+		'content.attachment_added' => 'Dodano plik do sekcji',
+		'content.attachment_removed' => 'Usunięto plik z sekcji',
 		'content.review_requested' => 'Oznaczono treść do poprawy',
 		'review.prototype_saved' => 'Zapisano link prototypu Figmy',
 		'review.revision_created' => 'Utworzono rewizję do recenzji',
@@ -112,6 +114,10 @@ final class ActivityPresenter
 
 		if ($activity->event === 'figma.import_applied' && is_array($properties['counts'] ?? null)) {
 			return ($properties['page_name'] ?? '') . ': ' . self::importSummary($properties['counts']);
+		}
+
+		if (isset($properties['page_name'], $properties['file_name'])) {
+			return $properties['page_name'] . ' · ' . $properties['file_name'];
 		}
 
 		if (isset($properties['page_name'], $properties['field_label'])) {

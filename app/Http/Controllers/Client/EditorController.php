@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HandlesContentWrites;
+use App\Http\Controllers\HandlesSectionAttachments;
+use App\Http\Requests\SectionAttachmentRequest;
+use App\Support\Actor;
 use App\Http\Requests\ClientContentRequest;
 use App\Models\Asset;
 use App\Models\ClientAccess;
@@ -36,6 +39,7 @@ use WP_User;
 class EditorController extends Controller
 {
 	use HandlesContentWrites;
+	use HandlesSectionAttachments;
 
 	public function __construct(private ClientEditorService $editor, private AssetService $assets, private PageDuplicationService $duplication)
 	{
@@ -47,6 +51,10 @@ class EditorController extends Controller
 			$asset = $this->editor->projectAsset($this->access($request)->project, $request->string('plik')->toString());
 
 			return $this->assets->respond($asset, $request->string('wariant', 'thumb')->toString());
+		}
+
+		if ($request->filled('zalacznik')) {
+			return app(\App\Services\SectionAttachmentService::class)->respond($this->attachmentFor($this->access($request)->project, $request->string('zalacznik')->toString()));
 		}
 
 		if ($request->filled('podglad')) {
@@ -77,6 +85,8 @@ class EditorController extends Controller
 			'previews' => $previews,
 			'highlights' => $current ? $this->editor->fieldHighlights($current, $structure, $previews) : [],
 			'notes' => $structure ? $this->editor->sectionNotes($structure) : collect(),
+			'attachments' => $structure ? $this->sectionAttachments($structure->sections->pluck('id')) : collect(),
+			'attachmentUrl' => $this->attachmentLink(),
 			'previewUrl' => fn (Section $section) => '?podglad=' . $section->id,
 			'progress' => $progress,
 			'canRemove' => $current && $this->duplication->createdByClient($current, $this->access($request)),
@@ -113,6 +123,16 @@ class EditorController extends Controller
 	public function saveSectionNote(ClientContentRequest $request, int $section): JsonResponse
 	{
 		return $this->writeSectionNote($request, $section);
+	}
+
+	public function storeAttachment(SectionAttachmentRequest $request, int $section): JsonResponse
+	{
+		return $this->writeAttachment($request, $section);
+	}
+
+	public function destroyAttachment(SectionAttachmentRequest $request, string $attachment): JsonResponse
+	{
+		return $this->writeAttachmentRemoval($request, $attachment);
 	}
 
 	public function saveMediaLink(ClientContentRequest $request, int $field): JsonResponse
@@ -166,6 +186,21 @@ class EditorController extends Controller
 	protected function assetLink(): Closure
 	{
 		return fn (Asset $asset, string $variant) => '?' . http_build_query(['plik' => $asset->uuid, 'wariant' => $variant]);
+	}
+
+	protected function attachmentActor(SectionAttachmentRequest $request): Actor
+	{
+		return Actor::client($this->access($request));
+	}
+
+	protected function attachmentProject(SectionAttachmentRequest $request): Project
+	{
+		return $this->access($request)->project;
+	}
+
+	protected function attachmentLink(): Closure
+	{
+		return fn (\App\Models\SectionAttachment $attachment) => '?' . http_build_query(['zalacznik' => $attachment->uuid]);
 	}
 
 	private function sectionPreview(Request $request): StreamedResponse

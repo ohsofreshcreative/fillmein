@@ -774,3 +774,58 @@ export const clientSectionNote = ({ section, version = 0, open = false }) => {
     },
   };
 };
+
+// Załączniki sekcji: każdy plik osobnym żądaniem (postęp na liście), usunięcie z potwierdzeniem.
+export const clientAttachments = ({ section, count = 0 }) => ({
+  count,
+  dragging: false,
+  queue: [],
+  message: '',
+  error: false,
+
+  async send(files) {
+    const list = [...(files ?? [])];
+
+    for (const file of list) {
+      const item = { id: `${Date.now()}-${Math.random()}`, name: file.name, progress: 0, error: '' };
+      this.queue.push(item);
+      const entry = this.queue.at(-1);
+      const body = new FormData();
+      body.append('file', file);
+
+      const result = await upload(`sections/${section}/attachments`, body, (percent) => { entry.progress = percent; });
+
+      if (!result.ok) {
+        entry.error = result.status === 413
+          ? 'Plik jest za duży dla serwera.'
+          : (result.status === 422 && result.json.errors ? Object.values(result.json.errors).flat()[0] : failure(result));
+        continue;
+      }
+
+      this.$refs.list.insertAdjacentHTML('beforeend', result.json.html);
+      this.count++;
+      this.error = false;
+      this.message = result.json.message;
+      this.queue = this.queue.filter((queued) => queued.id !== entry.id);
+    }
+  },
+
+  async remove(uuid, name) {
+    if (!window.confirm(`Usunąć plik „${name}”?`)) {
+      return;
+    }
+
+    const result = await attempt(`attachments/${uuid}/delete`, new FormData());
+
+    if (!result.ok) {
+      this.error = true;
+      this.message = failure(result);
+      return;
+    }
+
+    this.$refs.list.querySelector(`[data-attachment="${uuid}"]`)?.remove();
+    this.count = Math.max(0, this.count - 1);
+    this.error = false;
+    this.message = result.json.message;
+  },
+});

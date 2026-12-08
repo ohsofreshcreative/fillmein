@@ -21,7 +21,7 @@
           data-client-duplicate
         >
           @csrf
-          <x-ui.input name="name" label="Nazwa nowej podstrony" required maxlength="190" class="sm:flex-1" placeholder="np. Płyta DK-NG Grafit" />
+          <x-ui.input name="name" label="Nazwa nowej podstrony" required maxlength="190" class="sm:flex-1" placeholder="np. Kolejny produkt" />
           <x-ui.button type="submit">Dodaj podstronę</x-ui.button>
         </form>
       </details>

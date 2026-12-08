@@ -2,6 +2,7 @@
 @php($previews ??= collect())
 @php($highlights ??= [])
 @php($notes ??= null)
+@php($attachments ??= null)
 <div class="sticky top-16 z-20 flex items-center gap-3 border-b border-ink-150 bg-ink-50/95 py-3 backdrop-blur">
   @include('fillmein.client.partials.section-nav')
   <p
@@ -60,6 +61,10 @@
 
           @if ($notes !== null)
             @include('fillmein.client.partials.section-note', ['note' => $notes[$section->id] ?? null])
+          @endif
+
+          @if ($attachments !== null)
+            @include('fillmein.client.partials.section-attachments', ['files' => $attachments[$section->id] ?? collect(), 'editable' => true])
           @endif
         </div>
       </div>

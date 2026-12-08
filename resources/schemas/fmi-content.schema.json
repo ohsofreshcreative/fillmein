@@ -329,6 +329,50 @@
             "null"
           ]
         },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "file_name",
+              "size",
+              "sha256",
+              "path"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/uuid"
+              },
+              "file_name": {
+                "type": "string"
+              },
+              "mime": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "fields": {
           "type": "array",
           "items": {

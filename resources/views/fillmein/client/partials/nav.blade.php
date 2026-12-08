@@ -42,6 +42,11 @@
       >
         <span class="flex items-center justify-between gap-2">
           <span class="min-w-0 truncate">{{ $node['page']->name }}</span>
+          @if ($node['page']->client_can_duplicate && ! $node['copy'])
+            <span data-duplicable-badge class="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-fresh-500 text-ink-950" title="Możesz dodać kolejną podstronę tego typu" aria-label="Możesz dodać kolejną podstronę tego typu">
+              <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 2.5v7M2.5 6h7" /></svg>
+            </span>
+          @endif
           @if ($node['family'] && ! $node['copy'])
             <span class="shrink-0 rounded-full bg-fresh-400 px-1.5 text-xs text-ink-950" aria-label="{{ $copies->get((int) $node['page']->id)->count() + 1 }} podstrony tego samego typu">×{{ $copies->get((int) $node['page']->id)->count() + 1 }}</span>
           @endif

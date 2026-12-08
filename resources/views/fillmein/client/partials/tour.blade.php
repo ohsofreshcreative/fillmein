@@ -30,6 +30,19 @@
 
         <div class="px-5 pt-4 pb-5">
           <p class="text-base text-ink-700" x-text="step.text"></p>
+          {{-- Przykład listy podstron z zielonym plusem — widoczny także, gdy projekt nie ma takiej podstrony. --}}
+          <template x-if="step.example === 'duplicable'">
+            <ul class="mt-3 flex flex-col gap-0.5 rounded-xl border border-ink-150 bg-ink-50 p-2" aria-hidden="true">
+              <li class="rounded-lg px-3 py-1.5 text-sm text-ink-700">Oferta</li>
+              <li class="flex items-center justify-between gap-2 rounded-lg bg-ink-900 px-3 py-1.5 text-sm font-medium text-white">
+                Produkt
+                <span class="flex size-5 items-center justify-center rounded-full bg-fresh-500 text-ink-950">
+                  <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2.5v7M2.5 6h7" /></svg>
+                </span>
+              </li>
+              <li class="rounded-lg px-3 py-1.5 text-sm text-ink-700">Kontakt</li>
+            </ul>
+          </template>
 
           {{-- Postęp: kropki kroków. --}}
           <div class="mt-4 flex gap-1.5" aria-hidden="true">

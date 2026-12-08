@@ -203,6 +203,22 @@ return [
 		],
 	],
 
+	// Załączniki sekcji: dowolne pliki od klienta lub zespołu. Zawsze pobierane (Content-Disposition: attachment,
+	// application/octet-stream), nigdy otwierane w przeglądarce — dlatego lista rozszerzeń może być szeroka.
+	'attachments' => [
+		'max_size_kb' => 25 * 1024,
+		'max_per_section' => 30,
+		'extensions' => [
+			'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'tif', 'tiff', 'bmp', 'svg',
+			'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf', 'txt', 'csv', 'md',
+			'pages', 'numbers', 'key',
+			'zip', 'rar', '7z',
+			'mp4', 'mov', 'm4v', 'webm', 'mp3', 'wav', 'm4a',
+			'ai', 'psd', 'eps', 'indd', 'sketch', 'xd', 'fig',
+			'ttf', 'otf', 'woff', 'woff2',
+		],
+	],
+
 	'assets' => [
 		// Katalog prywatnego dysku `fmi`. Domyślnie poza katalogiem publicznym WordPressa
 		// (obok ABSPATH, nie w wp-content/uploads). Nadpisanie: stała FMI_STORAGE_PATH w wp-config.php.

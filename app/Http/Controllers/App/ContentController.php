@@ -4,6 +4,10 @@ namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HandlesContentWrites;
+use App\Http\Controllers\HandlesSectionAttachments;
+use App\Http\Requests\SectionAttachmentRequest;
+use App\Http\Requests\StaffSectionAttachmentRequest;
+use App\Support\Actor;
 use App\Http\Requests\ClientContentRequest;
 use App\Http\Requests\StaffContentRequest;
 use App\Integrations\Figma\FigmaUrl;
@@ -35,6 +39,7 @@ use WP_User;
 class ContentController extends Controller
 {
 	use HandlesContentWrites;
+	use HandlesSectionAttachments;
 
 	public function __construct(private ClientEditorService $editor, private AssetService $assets)
 	{
@@ -54,6 +59,8 @@ class ContentController extends Controller
 			'previews' => $previews,
 			'highlights' => $this->editor->fieldHighlights($page, $structure, $previews),
 			'notes' => $this->editor->sectionNotes($structure),
+			'attachments' => $this->sectionAttachments($structure->sections->pluck('id')),
+			'attachmentUrl' => $this->attachmentLink(),
 			'previewUrl' => fn (Section $section, FigmaPreview $preview) => $this->previewLink($project, $page, $preview),
 			'progress' => ProjectProgress::forProject($project->id),
 			'historyUrl' => $this->historyLink(),
@@ -95,6 +102,26 @@ class ContentController extends Controller
 		$this->authorize('view', $project);
 
 		return $this->assets->respond($this->editor->projectAsset($project, $asset), $variant);
+	}
+
+	/**
+	 * Pobranie załącznika sekcji. Dostęp ma każdy, kto widzi projekt (`view`), także bez prawa edycji.
+	 */
+	public function attachment(Project $project, string $attachment): BinaryFileResponse
+	{
+		$this->authorize('view', $project);
+
+		return app(\App\Services\SectionAttachmentService::class)->respond($this->attachmentFor($project, $attachment));
+	}
+
+	public function storeAttachment(StaffSectionAttachmentRequest $request, Project $project, Page $page, int $section): JsonResponse
+	{
+		return $this->writeAttachment($request, $section);
+	}
+
+	public function destroyAttachment(StaffSectionAttachmentRequest $request, Project $project, Page $page, string $attachment): JsonResponse
+	{
+		return $this->writeAttachmentRemoval($request, $attachment);
 	}
 
 	public function history(Request $request, Project $project, Page $page, int $field): View
@@ -186,6 +213,21 @@ class ContentController extends Controller
 	protected function forStaff(): bool
 	{
 		return true;
+	}
+
+	protected function attachmentActor(SectionAttachmentRequest $request): Actor
+	{
+		return Actor::user(Staff::current());
+	}
+
+	protected function attachmentProject(SectionAttachmentRequest $request): Project
+	{
+		return $request->route('project');
+	}
+
+	protected function attachmentLink(): Closure
+	{
+		return fn (\App\Models\SectionAttachment $attachment) => route('fmi.projects.attachments.show', [$attachment->project_id, $attachment->uuid]);
 	}
 
 	private function previewLink(Project $project, Page $page, FigmaPreview $preview): string

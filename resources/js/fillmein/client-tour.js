@@ -17,6 +17,14 @@ const EDITOR_STEPS = [
     text: 'Lista podstron do uzupełnienia. Możesz przechodzić między nimi w dowolnej kolejności.',
   },
   {
+    // Bez wymaganego elementu: krok pokazuje się zawsze, z przykładem w dymku; gdy plus jest na liście — wskazuje go.
+    target: '[data-duplicable-badge]',
+    optional: true,
+    example: 'duplicable',
+    title: 'Podstrony do powielenia',
+    text: 'Podstrona z zielonym plusem to taka, którą możesz powielić — np. gdy masz kilka produktów tego samego typu. Kolejną dodasz przyciskiem na dole tej podstrony.',
+  },
+  {
     target: 'nav[aria-label="Sekcje tej podstrony"]',
     title: 'Sekcje podstrony',
     text: 'Każda podstrona składa się z sekcji. Kliknij numer, aby przejść od razu do wybranej.',
@@ -153,7 +161,7 @@ export function clientTour({ tour = 'editor' } = {}) {
     },
 
     start() {
-      this.steps = STEPS.filter((step) => !step.target || visible(document.querySelector(step.target)));
+      this.steps = STEPS.filter((step) => !step.target || step.optional || visible(document.querySelector(step.target)));
       this.index = 0;
       this.open = true;
       storage('session', 'set', SEEN_KEY, '1');
