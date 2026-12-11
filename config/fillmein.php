@@ -175,6 +175,9 @@ return [
 			'navigation_weak_words' => ['header', 'menu'],
 			'navigation_max_height' => 200,
 			'navigation_top_offset' => 300,
+			// …i tylko gdy warstwa jest szeroka (≥ ułamek szerokości frame'u) albo ma co najmniej tyle tekstów (pozycje menu).
+			'navigation_min_width_ratio' => 0.6,
+			'navigation_min_texts' => 3,
 
 			// Typy warstw, które nie są treścią strony.
 			'technical_types' => ['SLICE', 'STICKY', 'CONNECTOR', 'WIDGET', 'SHAPE_WITH_TEXT', 'STAMP', 'EMBED', 'LINK_UNFURL'],

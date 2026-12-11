@@ -68,6 +68,8 @@ final class FrameAnalyzer
 
 	private ?float $frameTop = null;
 
+	private float $frameWidth = 0;
+
 	/** Czy zapisywać wykluczenia warstw bez tekstów (tylko na poziomie sekcji, np. „Grid”). */
 	private bool $recordEmpty = false;
 
@@ -98,6 +100,7 @@ final class FrameAnalyzer
 		$path = [(string) ($document['name'] ?? '')];
 		$frameHeight = (float) ($document['box']['height'] ?? 0);
 		$this->frameTop = isset($document['box']['y']) ? (float) $document['box']['y'] : null;
+		$this->frameWidth = (float) ($document['box']['width'] ?? 0);
 		$this->recordEmpty = true;
 		$children = $this->included($document, $path);
 		$wrappers = [];
@@ -571,11 +574,27 @@ final class FrameAnalyzer
 		if ($this->hasWord($name, (array) ($this->config['navigation_weak_words'] ?? []))
 			&& isset($box['height'], $box['y']) && $this->frameTop !== null
 			&& (float) $box['height'] <= (float) ($this->config['navigation_max_height'] ?? 200)
-			&& (float) $box['y'] - $this->frameTop <= (float) ($this->config['navigation_top_offset'] ?? 300)) {
+			&& (float) $box['y'] - $this->frameTop <= (float) ($this->config['navigation_top_offset'] ?? 300)
+			&& $this->looksLikeNavigation($node)) {
 			return 'navigation';
 		}
 
 		return null;
+	}
+
+	/**
+	 * Pasek nawigacji jest szeroki albo ma kilka pozycji. Wąski „header” z nagłówkiem i podtytułem
+	 * (np. tytuł produktu w hero zaraz pod menu) to treść sekcji, nie nawigacja.
+	 */
+	private function looksLikeNavigation(array $node): bool
+	{
+		$width = (float) ($node['box']['width'] ?? 0);
+
+		if ($this->frameWidth <= 0 || $width >= (float) ($this->config['navigation_min_width_ratio'] ?? 0.6) * $this->frameWidth) {
+			return true;
+		}
+
+		return count($this->texts($node, [], false)) >= (int) ($this->config['navigation_min_texts'] ?? 3);
 	}
 
 	private function record(array &$list, array $node, array $path, string $reason, ?string $auto): void
